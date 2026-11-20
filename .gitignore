@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.local
+*.local
+# Firebase service-account keys must never be committed
+*adminsdk*.json
+service-account*.json
+.firebase/
+# Private course files (not for a public repo)
+Final Project Registration Sheet*.csv
+Kheemaobox_Project_Proposal*.pdf
+# Impeccable runtime files (surfaces/ is kept)
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
