@@ -171,9 +171,13 @@ async function runMock() {
   beat();
   setInterval(beat, HEARTBEAT_MS);
 
-  async function blow(cls = pick(CLASSES)) {
+  const bacNow = (g) => (g.bac == null ? 0 : Math.max(0, g.bac - 0.15 * ((Date.now() - g.measured) / 3_600_000)));
+
+  // target: 'high' = most drunk guest, 'low' = guest closest to clear, otherwise random.
+  async function blow(cls = pick(CLASSES), target) {
     if (busy) return log('a blow is already running');
-    const g = pick([...held.values()]);
+    const list = [...held.values()].sort((x, y) => bacNow(y) - bacNow(x));
+    const g = target === 'high' ? list[0] : target === 'low' ? list[list.length - 1] : pick(list);
     if (!g) return log('no keys held; press c to check one in');
     busy = true;
     const startedAt = Date.now();
@@ -211,7 +215,7 @@ async function runMock() {
   }
 
   // Keys for driving the demo from the terminal.
-  const keys = { b: () => blow(), a: () => blow('breath_alcohol'), n: () => blow('breath_clean'), f: () => blow('air_fan'), s: () => blow('sanitizer'), m: () => blow('mouthwash'), c: checkInNext };
+  const keys = { b: () => blow(), a: () => blow('breath_alcohol', 'high'), n: () => blow('breath_clean', 'low'), f: () => blow('air_fan'), s: () => blow('sanitizer', 'low'), m: () => blow('mouthwash'), c: checkInNext };
   if (process.stdin.isTTY) {
     readline.emitKeypressEvents(process.stdin);
     process.stdin.setRawMode(true);
