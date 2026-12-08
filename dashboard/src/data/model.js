@@ -14,7 +14,30 @@ export const CLASSES = [
   { id: 'sanitizer', label: 'Sanitizer spray', valid: false },
   { id: 'mouthwash', label: 'Mouthwash', valid: false },
 ];
-export const classById = Object.fromEntries(CLASSES.map((c) => [c.id, c]));
+// The firmware sends this verdict while no AI classifier runs on the board. Kept out of
+// CLASSES so the simulator never picks it.
+export const UNCLASSIFIED = { id: 'unclassified', label: 'Breath (AI not active)', valid: true };
+// What the on-device AI sends: breath validity only (it does not measure alcohol).
+export const MODEL_CLASSES = [
+  { id: 'valid_breath', label: 'Real breath', valid: true },
+  { id: 'invalid', label: 'Fan or waving', valid: false },
+];
+// Real blows from Firestore picked to show each outcome (ids from the `blows` collection).
+// id null = no such blow has been recorded yet; the panel says so instead of inventing one.
+export const SCENARIOS = [
+  { key: 'clear', title: 'Clear, key released', tone: 'clear', id: 'U3lxebdVmWbVjgXpTIB1',
+    text: 'A real breath with no alcohol. The AI accepts it and the latch opens.' },
+  { key: 'alcohol', title: 'Alcohol detected', tone: 'over', id: 'cRXjWM8jmVyvSD1mcuoK',
+    text: 'Alcohol vapour at the port: MQ-3 jumps and the MQ-135 saturates, but airflow lasts only a moment. The AI rejects it as not a real breath, so the key stays locked.' },
+  { key: 'fan', title: 'Steady airflow, like a fan', tone: 'wait', id: 'r8LTfGBSJwhmFQKRjWi9',
+    text: 'The mic is busy for the whole window with no rise and fall. A real breath varies; the AI rejects it.' },
+  { key: 'none', title: 'No airflow', tone: 'wait', id: 'd5fQ1bsD0PMeFRiiWquy',
+    text: 'Card tapped but nobody blew. Silent mic, no change on any sensor; the AI rejects it.' },
+  { key: 'over', title: 'Over limit', tone: 'over', id: null,
+    text: 'A real breath above 0.20 ‰: key held and the time until clear shown.' },
+];
+
+export const classById = Object.fromEntries([...CLASSES, ...MODEL_CLASSES, UNCLASSIFIED].map((c) => [c.id, c]));
 
 /** BAC now, decayed from the last measurement. */
 export function bacAt(guest, now) {

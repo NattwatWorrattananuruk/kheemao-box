@@ -2,8 +2,9 @@ import { LIMIT_BAC, classById, fmtDuration, minutesToClear, shortTag } from '../
 
 const TRACES = [
   { key: 'mq3', label: 'MQ-3 alcohol', min: 0, max: 1, unit: '‰', digits: 2, color: 'var(--over)', limit: LIMIT_BAC },
-  { key: 'rh', label: 'Humidity', min: 30, max: 100, unit: '%', digits: 0, color: 'var(--tyvek)' },
-  { key: 'mic', label: 'Mic level', min: 0, max: 100, unit: '', digits: 0, color: 'var(--violet-ink)' },
+  { key: 'rh', label: 'Humidity', min: 30, max: 100, unit: '%', digits: 0, color: 'var(--brown)' },
+  { key: 'mic', label: 'Mic level', min: 0, max: 100, unit: '', digits: 0, color: 'var(--mute)' },
+  { key: 'air', label: 'MQ-135 room air', min: 0, max: 5, unit: ' V', digits: 2, color: 'var(--mute)' },
 ];
 const W = 400;
 const H = 40;
@@ -69,7 +70,9 @@ function Verdict({ blow, lastBlow, latch }) {
   } else {
     word = 'Blow again';
     tone = 'wait';
-    line = `Looks like ${cls.label.toLowerCase()}, not a breath. Nothing was measured; the key stays locked.`;
+    line = cls.id === 'unclassified'
+      ? 'No real blow detected: not enough airflow or humidity. Nothing was measured; the key stays locked.'
+      : `Looks like ${cls.label.toLowerCase()}, not a breath. Nothing was measured; the key stays locked.`;
   }
   return (
     <div className="verdict" aria-live="polite">
@@ -99,11 +102,11 @@ export function BlowPanel({ snap }) {
         <h2 id="blow-h">
           {blow.phase === 'sampling' ? 'Blow in progress' : 'Breath port'}
           <span className="h-meta">
-            {who ? `Tag ${shortTag(who.tag)} · slot ${who.slot} · node-01` : 'node-01 · live'}
+            {who ? `Tag ${shortTag(who.tag)}, slot ${who.slot}, node-01` : 'node-01, live'}
           </span>
         </h2>
         <div className="traces">
-          {TRACES.map((t) => <Trace key={t.key} spec={t} trace={trace} />)}
+          {TRACES.filter((t) => trace.some((s) => s[t.key] != null)).map((t) => <Trace key={t.key} spec={t} trace={trace} />)}
         </div>
         <p className="trace-note">Last 9 s from node-01. Shaded: air moving. Dashed: {LIMIT_BAC.toFixed(2)}‰ release limit.</p>
       </div>

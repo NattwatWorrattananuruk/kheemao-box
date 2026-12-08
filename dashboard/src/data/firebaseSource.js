@@ -2,7 +2,7 @@
 // and maps it to the same store shape the simulator emits.
 
 import { initializeApp } from 'firebase/app';
-import { collection, doc, getFirestore, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 
 const ms = (v) => (v == null ? null : typeof v === 'number' ? v : v.toMillis?.() ?? Number(v));
 
@@ -62,6 +62,7 @@ export function createFirebaseSource() {
         uptimeMs: state.metrics.boot_at ? now - ms(state.metrics.boot_at) : null,
         aiAccuracy: state.metrics.ai_accuracy ?? null,
         aiAccuracySample: !!state.metrics.ai_accuracy_sample,
+        roomAirV: state.metrics.mq135_ao_v ?? null, // MQ-135 on the gateway, volts as stored
         cloudLatencyMs: lat.length ? lat.reduce((a, b) => a + b, 0) / lat.length : null,
       },
     };
@@ -104,7 +105,7 @@ export function createFirebaseSource() {
           verdict: b.verdict, bac: b.bac ?? null, decision: b.decision,
           endedAt: ms(b.ended_at), durationS: (ms(b.ended_at) - ms(b.started_at)) / 1000,
         };
-        state.trace = (b.samples ?? []).map((s) => ({ mq3: s.mq3_bac, rh: s.rh_pct, mic: s.mic_rms * 100, inBlow: !!s.blowing }));
+        state.trace = (b.samples ?? []).map((s) => ({ mq3: s.mq3_bac, rh: s.rh_pct, mic: s.mic_rms * 100, inBlow: !!s.blowing, air: s.mq135_ao_v ?? null }));
       }
       emit();
     }),
@@ -130,5 +131,21 @@ export function createFirebaseSource() {
       clearInterval(clock);
     },
     actions: null, // the gateway drives the hardware; no demo controls on live data
+    // One-off read of saved blows by document id (the scenario panel). Missing ids come back null.
+    async loadBlows(ids) {
+      const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'blows', id))));
+      return snaps.map((d) => {
+        if (!d.exists()) return null;
+        const b = d.data();
+        return {
+          id: d.id, endedAt: ms(b.ended_at), decision: b.decision, verdict: b.verdict,
+          bac: b.bac ?? null, pValid: b.class_probs?.valid_breath ?? null,
+          samples: (b.samples ?? []).map((s) => ({
+            mq3: s.mq3_bac ?? null, air: s.mq135_ao_v ?? null, mic: (s.mic_rms ?? 0) * 100,
+            rh: s.rh_pct ?? null, inBlow: !!s.blowing,
+          })),
+        };
+      });
+    },
   };
 }
