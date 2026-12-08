@@ -3,7 +3,7 @@
 
 export const LIMIT_BAC = 0.2; // per mille; at or below this the key may be released
 export const ELIMINATION = 0.15; // per mille per hour (Widmark beta, typical adult)
-export const SLOT_COUNT = 4;
+export const SLOT_COUNT = 1; // the box has one key slot (firmware SLOT_COUNT)
 export const SCALE_MIN = 120; // wristband scale: now .. +120 min
 export const LATCH_TIMEOUT_S = 10; // M7: latch closes itself after this
 

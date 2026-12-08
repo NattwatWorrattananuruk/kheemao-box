@@ -54,7 +54,7 @@ function Verdict({ blow, lastBlow, latch }) {
       </div>
     );
   }
-  const cls = classById[lastBlow.verdict];
+  const cls = classById[lastBlow.verdict] ?? { id: lastBlow.verdict, label: lastBlow.verdict ?? 'Unknown' };
   const ranked = Object.entries(lastBlow.probs).sort((a, b) => b[1] - a[1]).slice(0, 3);
   let word, tone, line;
   if (lastBlow.decision === 'release') {
@@ -83,7 +83,7 @@ function Verdict({ blow, lastBlow, latch }) {
         <tbody>
           {ranked.map(([id, p]) => (
             <tr key={id} className={id === lastBlow.verdict ? 'is-top' : undefined}>
-              <th scope="row">{classById[id].label}</th>
+              <th scope="row">{classById[id]?.label ?? id}</th>
               <td className="num">{p.toFixed(2)}</td>
             </tr>
           ))}
