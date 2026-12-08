@@ -50,13 +50,15 @@ export function createFirebaseSource() {
       guests: state.guests,
       nodes: state.nodes,
       metrics: {
+        // Simulated nodes (sim: true) show in the node list but stay out of the real metrics.
         latencyMs: (() => {
-          const xs = state.nodes.map((n) => n.latencyMs).filter((v) => v != null);
+          const xs = state.nodes.filter((n) => !n.sim).map((n) => n.latencyMs).filter((v) => v != null);
           return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
         })(),
         deliveredPct: (() => {
-          const s = state.nodes.reduce((a, n) => a + (n.sent || 0), 0);
-          const r = state.nodes.reduce((a, n) => a + (n.received || 0), 0);
+          const real = state.nodes.filter((n) => !n.sim);
+          const s = real.reduce((a, n) => a + (n.sent || 0), 0);
+          const r = real.reduce((a, n) => a + (n.received || 0), 0);
           return s ? (r / s) * 100 : null;
         })(),
         uptimeMs: state.metrics.boot_at ? now - ms(state.metrics.boot_at) : null,

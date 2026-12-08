@@ -30,7 +30,7 @@ export function Locker({ snap }) {
 export function Nodes({ snap }) {
   return (
     <section id="nodes" aria-labelledby="nodes-h">
-      <h2 id="nodes-h">Sensor node{(snap.source === 'mock' || snap.gatewaySimulated) && <span className="h-meta">sample values</span>}</h2>
+      <h2 id="nodes-h">Sensor nodes{(snap.source === 'mock' || snap.gatewaySimulated) && <span className="h-meta">sample values</span>}</h2>
       <table className="nodes">
         <thead>
           <tr><th scope="col">Node</th><th scope="col">Latency</th><th scope="col">Delivered</th></tr>
