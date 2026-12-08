@@ -1,5 +1,5 @@
-// Mock data source. Stands in for node-01 (the physical breath port),
-// two simulated nodes, and the gateway, until the real hardware is wired up.
+// Mock data source. Stands in for node-01 (the physical breath port)
+// and the gateway, until the real hardware is wired up.
 // It emits the same store shape the Firebase source produces.
 
 import { CLASSES, LATCH_TIMEOUT_S, LIMIT_BAC, SLOT_COUNT, bacAt } from './model';
@@ -65,8 +65,6 @@ export function createSimulator() {
 
   const nodes = [
     { id: 'node-01', label: 'Breath port', sim: false, sent: 0, received: 0, latencies: [], lastSeen: 0, period: 1 },
-    { id: 'node-02', label: 'Breath port B', sim: true, sent: 0, received: 0, latencies: [], lastSeen: 0, period: 10 },
-    { id: 'node-03', label: 'Breath port C', sim: true, sent: 0, received: 0, latencies: [], lastSeen: 0, period: 10 },
   ];
 
   const trace = [];

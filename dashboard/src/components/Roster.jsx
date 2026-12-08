@@ -25,7 +25,7 @@ function Band({ guest, now, latch }) {
         <b>Tag {shortTag(guest.tag)}</b>
         <small className="num">
           slot {guest.slot}
-          {state !== 'collected' && bac != null ? ` · ${bac.toFixed(2)}‰ now` : ''}
+          {state !== 'collected' && bac != null ? `, ${bac.toFixed(2)}‰ now` : ''}
         </small>
       </div>
       <div className="strip" role="img" aria-label={`Tag ${guest.tag}, slot ${guest.slot}: ${label}`}>
@@ -54,7 +54,7 @@ export function Roster({ snap }) {
     <section className="roster" id="guests" aria-labelledby="guests-h">
       <h2 id="guests-h">
         Guests
-        <span className="h-meta">{held} keys held · soonest clear first · band length is time left</span>
+        <span className="h-meta">{held} keys held, soonest clear first, band length is time left</span>
       </h2>
       <div className="scale num" aria-hidden="true">
         <span />

@@ -25,7 +25,7 @@ export function SimulatorBar({ snap, actions }) {
       <label>
         <span>Guest</span>
         <select value={tag} onChange={(e) => setTag(e.target.value)} disabled={!held.length}>
-          {held.map((g) => <option key={g.tag} value={g.tag}>Tag {shortTag(g.tag)} · slot {g.slot}</option>)}
+          {held.map((g) => <option key={g.tag} value={g.tag}>Tag {shortTag(g.tag)}, slot {g.slot}</option>)}
         </select>
       </label>
       <label>
