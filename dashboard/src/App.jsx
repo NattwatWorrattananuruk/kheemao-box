@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { Activity, Lock, Users, Wind } from 'lucide-react';
+import { Wind } from 'lucide-react';
 import { useTonight } from './data/useTonight';
 import { SLOT_COUNT } from './data/model';
 import { BlowPanel } from './components/BlowPanel';
 import { Roster } from './components/Roster';
+import { Scenarios } from './components/Scenarios';
 import { Locker, Metrics, Nodes } from './components/Side';
 import { SimulatorBar } from './components/Simulator';
 
 const NAV = [
   { href: '#blow', label: 'Breath port', Icon: Wind },
-  { href: '#guests', label: 'Guests', Icon: Users },
-  { href: '#locker', label: 'Locker', Icon: Lock },
-  { href: '#nodes', label: 'Nodes and metrics', Icon: Activity },
 ];
 
 function Live({ snap }) {
@@ -19,14 +17,13 @@ function Live({ snap }) {
   const stale = !snap.lastPacketAt || age > (snap.source === "firebase" ? 12 : 5);
   return (
     <p className={`live num${stale ? ' is-stale' : ''}`} role="status">
-      <span className="live-dot" aria-hidden="true" />
-      {!snap.lastPacketAt ? 'Waiting for the gateway' : stale ? `No packets for ${Math.round(age)} s` : `Live · last packet ${age.toFixed(1)} s ago`}
+      {!snap.lastPacketAt ? 'Waiting for the gateway' : stale ? `No packets for ${Math.round(age)} s` : `Live, last packet ${age.toFixed(1)} s ago`}
     </p>
   );
 }
 
 export default function App() {
-  const { snap, actions, error } = useTonight();
+  const { snap, actions, loadBlows, error } = useTonight();
   const [active, setActive] = useState('#blow');
 
   return (
@@ -51,17 +48,18 @@ export default function App() {
             <header className="top">
               <h1>
                 Tonight
-                <small>{SLOT_COUNT} slots · {snap.guests.filter((g) => !g.collectedAt).length} keys held</small>
+                <small>{SLOT_COUNT} slots, {snap.guests.filter((g) => !g.collectedAt).length} keys held</small>
               </h1>
               <div className="top-right">
                 {snap.source === 'mock' && <span className="badge-sample">Sample data from the simulator</span>}
-                {snap.source === 'firebase' && snap.gatewaySimulated && <span className="badge-sample">Firebase live · gateway simulated by bridge</span>}
+                {snap.source === 'firebase' && snap.gatewaySimulated && <span className="badge-sample">Firebase live, gateway simulated by bridge</span>}
                 <Live snap={snap} />
               </div>
             </header>
             {actions && <SimulatorBar snap={snap} actions={actions} />}
             <BlowPanel snap={snap} />
             <Roster snap={snap} />
+            <Scenarios loadBlows={loadBlows} />
           </main>
           <aside className="side" aria-label="Locker and system">
             <Locker snap={snap} />

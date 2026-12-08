@@ -6,6 +6,7 @@ const wantsFirebase = import.meta.env.VITE_DATA_SOURCE === 'firebase';
 export function useTonight() {
   const [snap, setSnap] = useState(null);
   const [actions, setActions] = useState(null);
+  const [loadBlows, setLoadBlows] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function useTonight() {
         if (cancelled) return source.stop();
         unsub = source.subscribe(setSnap);
         setActions(source.actions);
+        if (source.loadBlows) setLoadBlows(() => source.loadBlows);
       } catch (e) {
         setError(e);
       }
@@ -34,5 +36,5 @@ export function useTonight() {
     };
   }, []);
 
-  return { snap, actions, error };
+  return { snap, actions, loadBlows, error };
 }
